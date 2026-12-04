@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b5638">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flächenwächter">
+<meta name="application-name" content="Flächenwächter">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Flächenwächter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: ein Werkzeug für die Sachbearbeitung einer unteren Naturschutzbehörde
+   IDEA ein ruhiger Posteingang über der Flurkarte: alles wird überwacht, gemeldet wird nur, was Handeln verlangt
+   PICTURE die Flurkarte des Kreises mit allen Kompensationsflächen, Alarme farbig, daneben der Satellitenverlauf der gewählten Fläche
+   COLOUR weißer Grund, tiefes Feldgrün als Leitfarbe, Weizen- und Wiesentöne in der Karte, Rot nur für Handlungsbedarf
+   TYPE Public Sans 800 für Titel und Zahlen + Public Sans für Text
+   LAYOUT Laptop: grünes Band oben, darunter drei Spalten Posteingang | Karte | Befund; Telefon: Kennzahlen, Karte, Liste, Befund untereinander */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1310);--panel:light-dark(#f4f7f2,#141c17);--ink:light-dark(#13201a,#e6eee8);--muted:light-dark(#566a5e,#9aaea2);--line:light-dark(#dde5dc,#26332b);--brand:light-dark(#1b5638,#123a26);--brand2:light-dark(#2f7a52,#7fd3a1);--onbrand:#f2f8f3;--red:light-dark(#c7372b,#ff7b6c);--redbg:light-dark(#fdecea,#3a1714);--amber:light-dark(#b97f00,#f2b84b);--amberbg:light-dark(#fff4d9,#3a2c0f);--ok:light-dark(#3d9a5e,#6fd090);--okbg:light-dark(#e7f4ea,#15301f);--grey:light-dark(#8a958e,#76837b);--acker:light-dark(#f1e9d0,#26261d);--acker2:light-dark(#e8ddbd,#2c2a20);--gruen:light-dark(#dcecc9,#1c2a1e);--wald:light-dark(#b7d2a9,#183224);--dorf:light-dark(#dedad3,#2a2a28);--weg:light-dark(#ffffff,#333a35);--wasser:light-dark(#9cc6e6,#2b5673);--pline:light-dark(rgba(70,62,40,.32),rgba(220,235,225,.16))}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+.top{background:var(--brand);color:var(--onbrand);display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.brand span{font-size:13px;opacity:.85}
+.search{position:relative;flex:1 1 260px;max-width:420px}
+.search input{width:100%;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:var(--onbrand);padding:0 12px 0 36px;font-size:16px}
+.search input::placeholder{color:rgba(242,248,243,.75)}
+.search svg{position:absolute;left:11px;top:11px;width:18px;height:18px;opacity:.85}
+.stand{font-size:13px;opacity:.9;white-space:nowrap}
+.stand b{font-weight:700}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;padding-block:18px 14px;border-bottom:1px solid var(--line)}
+.hero h1{margin:0;font-size:clamp(24px,2.3vw,32px);line-height:1.08;letter-spacing:-.02em;font-weight:800}
+.hero p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.kpis{display:flex;gap:8px;flex-wrap:wrap}
+.kpi{display:flex;align-items:baseline;gap:7px;padding:7px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.kpi b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi i{width:9px;height:9px;border-radius:50%;display:inline-block;align-self:center}
+.main{display:grid;grid-template-columns:380px minmax(0,1fr) 420px;gap:0;min-height:0}
+.hint{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.col{min-height:0;overflow:auto}
+.inbox{border-right:1px solid var(--line);padding:14px 14px 18px max(5vw,16px,env(safe-area-inset-left,0px))}
+.detail{border-left:1px solid var(--line);padding:16px max(5vw,16px,env(safe-area-inset-right,0px)) 22px 20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.item:focus-visible,.btn:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+.list{display:grid;gap:6px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;text-align:left;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.item:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+.item[aria-current=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.item .dot{width:11px;height:11px;border-radius:50%;margin-top:5px}
+.item b{display:block;font-size:15px;font-weight:700;line-height:1.3}
+.item small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+.item .side{text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+.item .side strong{display:block;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+.wf{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;line-height:1;padding:4px 7px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.rep{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+.empty{padding:22px 12px;text-align:center;color:var(--muted);font-size:14px;border:1px dashed var(--line);border-radius:12px}
+.quiet{margin-top:12px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.quiet input{width:18px;height:18px;accent-color:var(--brand2)}
+.card{margin-top:14px;padding:12px 13px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:14px}
+.card h3{margin:0 0 4px;font-size:14px}
+.card p{margin:0 0 8px;color:var(--muted)}
+.linkbtn{background:none;border:0;padding:0;color:var(--brand2);font-weight:700;cursor:pointer;font-size:14px}
+.mapwrap{position:relative;background:var(--weg);min-height:0;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#map.drag{cursor:grabbing}
+.mapui{position:absolute;right:14px;top:14px;display:grid;gap:6px}
+.mapui button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:19px;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.legend{position:absolute;left:14px;bottom:14px;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:13px;display:grid;gap:3px}
+.legend span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.legend i{width:14px;height:10px;border-radius:3px;display:inline-block;border:1.5px solid}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:5px 8px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-130%)}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.6);opacity:.75}100%{transform:scale(2.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
+.d-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.pill{font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.detail h2{margin:4px 0 2px;font-size:26px;line-height:1.12;letter-spacing:-.02em;font-weight:800}
+.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.befund{font-size:16px;line-height:1.55;margin:0 0 14px}
+.fig{position:relative;height:210px;margin:4px 0 6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-size:12.5px;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.figlegend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:14px}
+.figlegend span{display:flex;align-items:center;gap:6px}
+.figlegend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0 0 14px;font-size:14px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0}
+.meter{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:5px;max-width:220px}
+.meter i{display:block;height:100%;border-radius:5px}
+.sec{font-size:15px;font-weight:800;margin:16px 0 6px}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:14px}
+.rules li{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:start}
+.rules b{font-size:15px;line-height:1.3}
+.advice{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:15px;margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.btn{height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--onbrand)}
+.btn:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
+.log{list-style:none;margin:0;padding:0;font-size:13px;color:var(--muted);display:grid;gap:4px}
+.log li{display:grid;grid-template-columns:54px minmax(0,1fr)}
+.log b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.foot{font-size:13px;color:var(--muted);padding-block:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 14px;border-radius:12px;display:flex;gap:14px;align-items:center;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);z-index:20}
+.toast button{background:none;border:0;color:var(--brand2);font-weight:800;cursor:pointer;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(10,20,14,.5);display:grid;place-items:center;padding:16px;z-index:30}
+.sheet{background:var(--bg);border-radius:16px;max-width:620px;width:100%;max-height:90vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;border:1px solid var(--line)}
+.sheet h3{margin:0;padding:16px 18px 6px;font-size:18px}
+.sheet textarea{margin:6px 18px;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:15px;line-height:1.5;resize:none;min-height:300px;background:var(--panel)}
+.sheet .row{display:flex;gap:8px;justify-content:flex-end;padding:10px 18px 16px;flex-wrap:wrap}
+@media (max-width:1180px){.app{height:auto;display:block}.main{grid-template-columns:340px minmax(0,1fr);grid-template-rows:520px auto}.inbox{grid-row:1/3;overflow:visible}.mapwrap{grid-column:2}.detail{grid-column:2;border-left:0;border-top:1px solid var(--line);padding-left:20px}.col{overflow:visible}}
+@media (max-width:760px){.main{display:flex;flex-direction:column}.mapwrap{order:1;height:300px;flex:none;border-bottom:1px solid var(--line)}.inbox{order:2}.detail{order:3}.inbox{border-right:0;padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}.detail{padding-left:max(5vw,16px,env(safe-area-inset-left,0px))}.legend{display:none}.stand{white-space:normal}.hero h1{max-width:none}}
+</style>
+
+<style>html{-webkit-text-size-adjust:100%}body{margin:0}.top{padding-top:calc(12px + env(safe-area-inset-top,0px))!important}.foot{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}</style>
+</head>
+<body>
+<div class="app">
+  <header class="top pad">
+    <div class="brand">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#f2f8f3" opacity=".14"/><path d="M7 25 L13 9 L19 25 Z" fill="#cfe7b8"/><path d="M15 25 L21 13 L27 25 Z" fill="#f1e2a8"/><circle cx="24.5" cy="9.5" r="3.6" fill="none" stroke="#f2f8f3" stroke-width="2"/><path d="M27 12 L30 15" stroke="#f2f8f3" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <div><b>Flächenwächter</b><span>Kreis Musterland · Untere Naturschutzbehörde</span></div>
+    </div>
+    <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13 L18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Fläche, Maßnahme, Gemarkung, Vorhaben …" aria-label="Suche" autocomplete="off"></label>
+    <div class="stand">Letzte Auswertung <b>02.12.2026</b> · Sentinel-2 · 22 wolkenfreie Aufnahmen 2026</div>
+  </header>
+
+  <section class="hero pad">
+    <div><h1 id="headline">7 von 41 Flächen brauchen Ihre Aufmerksamkeit</h1><p id="subline">Alle übrigen Kompensationsflächen werden weiter überwacht und sind unauffällig.</p></div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <main class="main">
+    <aside class="col inbox" aria-label="Arbeitskorb">
+      <div class="chips" id="chips"></div>
+      <p class="hint">Sortiert nach Dringlichkeit: Schwere der Abweichung, Sicherheit des Befunds und Flächengröße.</p>
+      <div class="list" id="list"></div>
+      <label class="quiet"><input type="checkbox" id="showok"> Unauffällige Flächen in der Liste zeigen</label>
+      <div class="card">
+        <h3>Verzeichnis pflegen</h3>
+        <p>Bei 5 Flächen fehlen im Kompensationsverzeichnis Zulassungsdatum oder Status. Eine Fläche liegt vermutlich nicht an der gemeldeten Stelle.</p>
+        <button class="linkbtn" id="gotoLage">Fläche zeigen</button>
+      </div>
+    </aside>
+
+    <section class="mapwrap" aria-label="Karte">
+      <svg id="map" role="img" aria-label="Flurkarte mit Kompensationsflächen"></svg>
+      <div class="mapui"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zall" aria-label="Gesamtansicht">⤢</button></div>
+      <div class="legend" aria-hidden="true">
+        <span><i style="background:color-mix(in srgb,var(--red) 55%,transparent);border-color:var(--red)"></i>Handlungsbedarf</span>
+        <span><i style="background:color-mix(in srgb,var(--amber) 50%,transparent);border-color:var(--amber)"></i>Prüfen</span>
+        <span><i style="background:color-mix(in srgb,var(--ok) 35%,transparent);border-color:var(--ok)"></i>Unauffällig</span>
+        <span><i style="background:repeating-linear-gradient(45deg,var(--grey) 0 2px,transparent 2px 5px);border-color:var(--grey)"></i>Ohne Aussage</span>
+      </div>
+      <div class="tip" id="tip" hidden></div>
+    </section>
+
+    <aside class="col detail" id="detail" aria-live="polite"></aside>
+  </main>
+
+  <footer class="foot pad"><span>Demo mit erfundenen Flächen, Vorhaben und Messwerten · Zielbild für die fernerkundliche Kontrolle produktionsintegrierter Kompensation</span><span>Promotionsprojekt PIK · FH Südwestfalen</span></footer>
+</div>
+
+<div class="toast" id="toast" hidden><span id="toastmsg"></span><button id="undo">Rückgängig</button></div>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mtitle"><h3 id="mtitle">Schreiben an den Vorhabenträger</h3><textarea id="letter" aria-label="Entwurf des Schreibens"></textarea><div class="row"><span id="copied" style="margin-right:auto;align-self:center;color:var(--muted);font-size:13px"></span><button class="btn" id="copy">Text kopieren</button><button class="btn primary" id="mclose">Schließen</button></div></div></div>
+
+<script>
+{
+const YEAR=2026, TODAY=338;
+let seed=20261204;
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dstr=d=>{const x=new Date(YEAR,0,d);return String(x.getDate()).padStart(2,"0")+"."+String(x.getMonth()+1).padStart(2,"0")+"."};
+const de=(v,dec=1)=>v.toLocaleString("de-DE",{minimumFractionDigits:dec,maximumFractionDigits:dec});
+
+/* ---------- Flurkarte ---------- */
+const blocks=[
+ {p:[[40,40],[330,60],[312,248],[30,232]],n:12,gem:"Lindenfeld",flur:3},
+ {p:[[350,60],[620,40],[640,220],[336,250]],n:11,gem:"Lindenfeld",flur:4},
+ {p:[[660,40],[960,62],[950,250],[662,226]],n:13,gem:"Ostermoor",flur:1},
+ {p:[[30,272],[300,270],[290,452],[40,466]],n:9,gem:"Lindenfeld",flur:7},
+ {p:[[470,272],[700,254],[720,440],[482,458]],n:10,gem:"Kirchwerl",flur:2},
+ {p:[[742,270],[962,282],[952,468],[752,452]],n:9,gem:"Kirchwerl",flur:5},
+ {p:[[40,502],[362,494],[372,612],[50,622]],n:13,gem:"Haselbach",flur:1},
+ {p:[[562,494],[962,502],[952,618],[576,612]],n:14,gem:"Haselbach",flur:6}
+];
+const L=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+const parcels=[];
+blocks.forEach((b,bi)=>{
+  const w=Array.from({length:b.n},()=>.7+rnd()*.6),tot=w.reduce((a,c)=>a+c,0);let acc=0;
+  w.forEach(wi=>{const t0=acc/tot;acc+=wi;const t1=acc/tot;const [a,bb,c,d]=b.p;
+    const r=rnd();parcels.push({i:parcels.length,poly:[L(a,bb,t0),L(a,bb,t1),L(d,c,t1),L(d,c,t0)],use:r<.52?"acker":r<.72?"acker2":r<.94?"gruen":"wald",gem:b.gem,flur:b.flur,nr:40+Math.floor(rnd()*260)});});
+});
+const area=p=>{let s=0;for(let k=0;k<p.length;k++){const [x1,y1]=p[k],[x2,y2]=p[(k+1)%p.length];s+=x1*y2-x2*y1}return Math.abs(s)/2};
+const cen=p=>[p.reduce((a,c)=>a+c[0],0)/p.length,p.reduce((a,c)=>a+c[1],0)/p.length];
+const ha=p=>area(p)*0.0004; /* 1 Karteneinheit = 2 m */
+
+/* ---------- Maßnahmentypen mit erlaubtem NDVI-Korridor (Tag des Jahres, unten, oben) ---------- */
+const TYPES={
+ gruen:{name:"Extensivgrünland",use:"gruen",k:[[0,.45,.62],[60,.5,.68],[120,.68,.86],[165,.7,.88],[166,.42,.88],[200,.5,.82],[260,.55,.8],[330,.45,.66],[365,.42,.62]],rules:["Kein Umbruch, keine Nachsaat","Erste Mahd frühestens am 15.06.","Keine Düngung, kein Pflanzenschutz"]},
+ blueh:{name:"Mehrjähriger Blühstreifen",use:"acker",k:[[0,.25,.45],[90,.3,.52],[140,.45,.7],[200,.5,.76],[243,.42,.7],[244,.12,.7],[365,.12,.45]],rules:["Einsaat mit Regiosaatgut","Kein Mulchen vor dem 01.09.","Mindestbreite 10 m"]},
+ brache:{name:"Selbstbegrünte Ackerbrache",use:"acker2",k:[[0,.15,.35],[100,.2,.42],[160,.35,.6],[240,.4,.64],[300,.3,.52],[365,.2,.4]],rules:["Keine Bodenbearbeitung bis 31.08.","Selbstbegrünung, keine Einsaat","Kein Pflanzenschutz"]},
+ getr:{name:"Extensives Getreide, weite Reihe",use:"acker",k:[[0,.2,.36],[90,.3,.52],[140,.5,.72],[175,.5,.72],[200,.3,.55],[215,.1,.32],[365,.15,.32]],rules:["Doppelter Reihenabstand","Keine Düngung, kein Pflanzenschutz","Ernte nicht vor dem 15.07."]},
+ lerche:{name:"Lerchenfenster im Wintergetreide",use:"acker",k:[[0,.25,.42],[90,.45,.66],[140,.74,.9],[180,.6,.86],[205,.15,.38],[365,.15,.35]],rules:["Zwei Fenster je ha, je 20 m²","Fenster bis zur Ernte offen halten","Lage wie im Maßnahmenblatt"]},
+ kiebitz:{name:"Kiebitzinsel",use:"acker2",k:[[0,.08,.3],[120,.08,.32],[150,.15,.42],[200,.3,.56],[300,.2,.45],[365,.12,.32]],rules:["Offener Boden bis 15.06.","Keine Bewirtschaftung 15.03. bis 15.06.","Danach Selbstbegrünung"]}
+};
+const SCENES=[19,34,52,61,79,98,112,126,138,146,152,171,189,203,221,236,252,268,289,305,330];
+const ip=(k,d,j)=>{for(let x=0;x<k.length-1;x++){if(d>=k[x][0]&&d<=k[x+1][0]){const t=(d-k[x][0])/((k[x+1][0]-k[x][0])||1);return k[x][j]+(k[x+1][j]-k[x][j])*t}}return k[k.length-1][j]};
+
+/* ---------- Fälle ---------- */
+const C=[
+ {id:"KM-0417",p:39,t:"gruen",st:"rot",wf:"neu",title:"Grünland umgebrochen",conf:.96,ev:[[138,"Umbruch"],[285,"Ernte Mais"]],viol:[0],vh:"Ortsumgehung Lindenfeld",bs:"12.03.2019",
+  obs:[[0,.55],[100,.74],[134,.78],[138,.12],[160,.1],[190,.45],[222,.82],[262,.85],[285,.2],[330,.12],[365,.12]],
+  bef:"Am 18.05. ist die Grasnarbe verschwunden. Seit Juli wächst dort ein Bestand mit dem typischen Verlauf von Mais, geerntet Mitte Oktober. Laut Bescheid ist hier dauerhaft extensives Grünland vorgeschrieben.",
+  emp:"Vor-Ort-Termin zur Beweissicherung, danach den Vorhabenträger anhören und die Wiederherstellung der Grünlandnarbe verlangen."},
+ {id:"KM-0233",p:15,t:"blueh",st:"rot",wf:"neu",title:"Blühstreifen nicht angelegt",conf:.91,ev:[[205,"Ernte"]],viol:[0],vh:"Gewerbegebiet Ostermoor",bs:"04.07.2021",
+  obs:[[0,.3],[90,.55],[140,.86],[180,.75],[205,.18],[365,.2]],
+  bef:"Die Fläche verhält sich das ganze Jahr wie Winterweizen: dichter Bestand im Mai, Ernte am 24.07. Ein Blühstreifen ist in keiner Aufnahme zu erkennen.",
+  emp:"Vorhabenträger anschreiben und Nachweis der Einsaat anfordern. Bei fehlendem Nachweis Ersatz für 2027 festlegen."},
+ {id:"KM-0846",p:82,t:"blueh",st:"rot",wf:"bearb",rep:true,title:"Blühstreifen vor dem 01.09. gemulcht",conf:.9,ev:[[213,"Mulchen"]],viol:[1],vh:"Windpark Haselbach",bs:"19.10.2022",
+  obs:[[0,.3],[90,.38],[140,.6],[200,.68],[212,.66],[213,.15],[250,.22],[300,.3],[365,.28]],
+  bef:"Am 01.08. fiel der Aufwuchs schlagartig auf Bodenniveau. Das Muster passt zu Mulchen. Erlaubt ist das erst ab dem 01.09. Wie schon 2025 ist der Streifen damit in der Hauptblüte entfallen.",
+  emp:"Zweiter Verstoß in Folge: Vorhabenträger schriftlich auf die Auflage hinweisen und eine Pflegevereinbarung mit Termin anfordern."},
+ {id:"KM-0598",p:58,t:"gruen",st:"rot",wf:"neu",title:"Mahd vor dem Stichtag",conf:.88,ev:[[141,"Mahd"]],viol:[1],vh:"Netzausbau 110 kV Kirchwerl",bs:"27.01.2020",
+  obs:[[0,.5],[120,.78],[140,.8],[141,.42],[166,.6],[200,.72],[260,.66],[330,.5],[365,.48]],
+  bef:"Die erste Mahd erfolgte am 21.05., gut drei Wochen vor dem erlaubten Termin am 15.06. Danach ist die Fläche normal nachgewachsen.",
+  emp:"Hinweisschreiben mit Bitte um Einhaltung des Mahdtermins 2027. Ein einmaliger Verstoß rechtfertigt meist keinen Vor-Ort-Termin."},
+ {id:"KM-0122",p:5,t:"brache",st:"rot",wf:"termin",title:"Brache im April bearbeitet",conf:.84,ev:[[105,"Bodenbearbeitung"]],viol:[0],vh:"Ortsumgehung Lindenfeld",bs:"12.03.2019",
+  obs:[[0,.25],[95,.33],[105,.08],[150,.16],[200,.36],[260,.45],[330,.3],[365,.28]],
+  bef:"Mitte April ist der Bewuchs vollständig verschwunden, die Aufnahmen zeigen offenen Boden. Das spricht für Grubbern oder Pflügen. Bis 31.08. ist jede Bodenbearbeitung untersagt.",
+  emp:"Vor-Ort-Termin ist für den 11.12. geplant. Dabei klären, ob die Bearbeitung mit der Behörde abgestimmt war."},
+ {id:"KM-0705",p:27,t:"lerche",st:"rot",wf:"neu",lage:30,title:"Lerchenfenster nicht an gemeldeter Lage",conf:.79,ev:[],viol:[2],vh:"Ortsumgehung Lindenfeld",bs:"12.03.2019",
+  obs:"mid",
+  bef:"Auf der gemeldeten Fläche ist kein Fenstermuster zu erkennen. 140 m östlich zeigt ein Schlag genau dieses Muster. Vermutlich ist im Verzeichnis nur eine Ankerfläche eingetragen, die Maßnahme selbst liegt woanders.",
+  emp:"Kein Verstoß unterstellen: Lage beim Vorhabenträger erfragen und das Kompensationsverzeichnis korrigieren."},
+ {id:"KM-0952",p:69,t:"kiebitz",st:"rot",wf:"neu",title:"Kiebitzinsel mit Mais bestellt",conf:.93,ev:[[130,"Aussaat"]],viol:[0,1],vh:"Kiesabbau Am Bach",bs:"08.05.2023",
+  obs:[[0,.15],[110,.12],[130,.1],[150,.3],[200,.76],[240,.86],[280,.2],[365,.15]],
+  bef:"Statt offenem Boden bis Mitte Juni wächst ab Mai ein geschlossener Bestand, der im Oktober geerntet wird. In der Brutzeit war die Fläche damit für Kiebitze nicht nutzbar.",
+  emp:"Vorhabenträger anhören. Für 2027 eine Kontrolle im April vormerken, damit die Insel rechtzeitig offen bleibt."},
+ {id:"KM-0311",p:49,t:"getr",st:"gelb",wf:"neu",title:"Getreide dichter als erlaubt",conf:.72,ev:[],viol:[0],vh:"Netzausbau 110 kV Kirchwerl",bs:"27.01.2020",
+  obs:[[0,.25],[90,.5],[140,.87],[170,.82],[200,.42],[215,.15],[365,.18]],
+  bef:"Im Mai erreichte der Bestand Werte wie konventioneller Weizen. Bei weiter Reihe wäre ein lichterer Bestand zu erwarten. Ursache kann auch Unkrautdruck sein.",
+  emp:"Bei der nächsten Routinekontrolle mitprüfen. Kein sofortiger Handlungsbedarf."},
+ {id:"KM-0189",p:42,t:"gruen",st:"gelb",wf:"neu",title:"Mahd möglicherweise zu früh",conf:.58,ev:[[163,"Mahd?"]],viol:[1],vh:"Ortsumgehung Lindenfeld",bs:"12.03.2019",
+  obs:[[0,.5],[120,.78],[150,.82],[163,.45],[200,.7],[260,.65],[330,.5],[365,.48]],
+  bef:"Gemäht wurde zwischen dem 08. und 16.06. In dieser Zeit war es bewölkt, deshalb ist der genaue Tag unsicher. Der Stichtag 15.06. liegt mitten in diesem Fenster.",
+  emp:"Nur vormerken. Im nächsten Jahr gezielt auf diese Fläche achten."},
+ {id:"KM-0664",p:87,t:"brache",st:"gelb",wf:"neu",title:"Ungewöhnlich wenig Aufwuchs",conf:.61,ev:[],viol:[],vh:"Windpark Haselbach",bs:"19.10.2022",
+  obs:[[0,.18],[100,.2],[160,.26],[240,.3],[300,.25],[365,.2]],
+  bef:"Die Brache begrünt sich deutlich langsamer als vergleichbare Flächen. Eine Bearbeitung ist nicht zu erkennen. Möglich sind Trockenheit, verdichteter Boden oder Herbizideinsatz.",
+  emp:"Beobachten. Falls 2027 gleich, Bodenprobe oder Vor-Ort-Termin erwägen."},
+ {id:"KM-0477",p:9,t:"blueh",st:"gelb",wf:"neu",title:"Blühstreifen schmaler als beantragt",conf:.61,ev:[],viol:[2],vh:"Gewerbegebiet Ostermoor",bs:"04.07.2021",
+  obs:[[0,.3],[90,.45],[140,.72],[180,.7],[205,.35],[365,.3]],
+  bef:"Das Signal ist eine Mischung aus Blühstreifen und Getreide. Das deutet auf einen Streifen von etwa 4 m statt der vorgeschriebenen 10 m hin.",
+  emp:"Breite beim nächsten Vor-Ort-Termin in der Nähe mit nachmessen."},
+ {id:"KM-0538",p:33,t:"lerche",st:"grau",wf:"neu",title:"Zu wenige verwertbare Aufnahmen",conf:.3,ev:[],viol:[],vh:"Gewerbegebiet Ostermoor",bs:"04.07.2021",
+  obs:"mid",scenes:[34,98,252,330],
+  bef:"Die Fläche liegt im Schatten des angrenzenden Waldes, und viele Aufnahmen waren bewölkt. Für 2026 reicht das nicht für eine Bewertung.",
+  emp:"Keine Aussage möglich. Ab 2027 ergänzend Radardaten (Sentinel-1) nutzen, die durch Wolken sehen."},
+ {id:"KM-0284",p:19,t:"gruen",st:"rot",wf:"erledigt",out:"bestätigt",title:"Nachsaat nach Hinweis erfolgt",conf:.9,ev:[[100,"Nachsaat"]],viol:[],vh:"Gewerbegebiet Ostermoor",bs:"04.07.2021",
+  obs:[[0,.4],[100,.3],[130,.55],[200,.7],[260,.68],[330,.55],[365,.5]],
+  bef:"Der Umbruch aus dem Winter wurde nach dem Hinweisschreiben mit einer Nachsaat behoben. Seit Juni liegt die Fläche wieder im erlaubten Korridor.",
+  emp:"Erledigt. Fläche bleibt in der Routineüberwachung."},
+ {id:"KM-0391",p:61,t:"blueh",st:"gelb",wf:"erledigt",out:"Fehlalarm",title:"Pflegeschnitt im September",conf:.55,ev:[[252,"Pflegeschnitt"]],viol:[],vh:"Netzausbau 110 kV Kirchwerl",bs:"27.01.2020",
+  obs:[[0,.3],[140,.6],[200,.7],[250,.66],[252,.3],[300,.35],[365,.3]],
+  bef:"Der Schnitt am 09.09. war zulässig, denn Mulchen ist ab dem 01.09. erlaubt. Die Rückmeldung ist eingeflossen: Schnitte nach dem Stichtag lösen keinen Alarm mehr aus.",
+  emp:"Erledigt als Fehlalarm."}
+];
+const okIdx=[2,7,11,13,17,21,24,29,36,38,44,46,47,52,54,56,60,63,65,67,72,75,78,80,84,86,90];
+const okTypes=["gruen","blueh","brache","getr","lerche","gruen","kiebitz","blueh","gruen"];
+const vhs=["Ortsumgehung Lindenfeld","Gewerbegebiet Ostermoor","Windpark Haselbach","Netzausbau 110 kV Kirchwerl","Kiesabbau Am Bach"];
+okIdx.forEach((p,n)=>C.push({id:"KM-"+(1011+n*37),p,t:okTypes[n%okTypes.length],st:"ok",wf:"-",title:"Unauffällig",conf:.9,ev:[],viol:[],vh:vhs[n%5],bs:["12.03.2019","04.07.2021","19.10.2022","27.01.2020","08.05.2023"][n%5],obs:"mid",bef:"Alle wolkenfreien Aufnahmen 2026 liegen im erlaubten Korridor. Kein Hinweis auf eine Abweichung.",emp:"Kein Handlungsbedarf. Die Fläche wird weiter automatisch überwacht."}));
+C.forEach(c=>{
+  const P=parcels[c.p];P.use=TYPES[c.t].use;if(c.t==="lerche"&&c.st==="grau")parcels[34].use="wald";
+  c.ha=ha(P.poly);c.gem=P.gem;c.flur=P.flur;c.fst=P.nr;c.log=c.log||[];
+  const sc=c.scenes||SCENES;const k=TYPES[c.t].k;
+  c.pts=sc.map(d=>{const v=c.obs==="mid"?(ip(k,d,1)+ip(k,d,2))/2:ip(c.obs,d,1);const n=(rnd()-.5)*.05;const y=Math.max(.02,Math.min(.97,v+n));return{d,y,out:y<ip(k,d,1)-.005||y>ip(k,d,2)+.005}});
+  if(c.st==="ok"||c.out==="Fehlalarm"||c.id==="KM-0705")c.pts.forEach(q=>{q.y=Math.max(ip(k,q.d,1)+.01,Math.min(ip(k,q.d,2)-.01,q.y));q.out=false});
+  const s0=c.ev.length?c.ev[0][0]:0;c.nOut=c.pts.filter(q=>q.out).length;c.nAfter=c.pts.filter(q=>q.d>=s0).length;
+  c.since=c.ev.length?c.ev[0][0]:{"KM-0705":152,"KM-0311":140,"KM-0664":240,"KM-0477":180,"KM-0538":330}[c.id]||330;
+  if(!c.log.length&&c.st!=="ok"){c.log.push([dstr(c.since),"Abweichung erkannt (Sentinel-2)"]);if(c.wf==="bearb")c.log.push(["28.11.","Bearbeitung übernommen"]);if(c.wf==="termin")c.log.push(["01.12.","Vor-Ort-Termin für 11.12. geplant"]);if(c.wf==="erledigt")c.log.push(["15.10.",c.out==="Fehlalarm"?"Als Fehlalarm gemeldet, Modell angepasst":"Vor Ort bestätigt: wiederhergestellt"]);}
+});
+const sevW={rot:3,gelb:1.5,grau:.6,ok:0};
+if(new Set(C.map(c=>c.id)).size!==C.length)console.error("Doppelte IDs");
+const prio=c=>sevW[c.st]*c.conf*(1+c.ha/4)*(c.rep?1.25:1);
+
+/* ---------- Zustand ---------- */
+const S={sel:null,filter:"offen",q:"",showOk:false,undo:null};
+const $=id=>document.getElementById(id);
+const isOpen=c=>c.st!=="ok"&&c.wf!=="erledigt";
+const COL={rot:"var(--red)",gelb:"var(--amber)",grau:"var(--grey)",ok:"var(--ok)"};
+const LBL={rot:"Handlungsbedarf",gelb:"Prüfen",grau:"Ohne Aussage",ok:"Unauffällig"};
+const WF={neu:"Neu",bearb:"In Bearbeitung",termin:"Vor-Ort-Termin",erledigt:"Erledigt","-":""};
+const matchQ=c=>{if(!S.q)return true;const h=(c.id+" "+c.title+" "+TYPES[c.t].name+" "+c.gem+" "+c.vh).toLowerCase();return S.q.toLowerCase().split(/\s+/).every(w=>h.includes(w))};
+
+function counts(){const o={total:C.length,rot:0,gelb:0,grau:0,ok:0,erledigt:0};C.forEach(c=>{if(c.wf==="erledigt")o.erledigt++;else o[c.st]++});return o}
+function renderTop(){
+  const n=counts();
+  $("headline").textContent=n.rot?`${n.rot} von ${n.total} Flächen brauchen Ihre Aufmerksamkeit`:`Alle ${n.total} Flächen ohne akuten Handlungsbedarf`;
+  $("subline").textContent=`${n.ok} weitere sind unauffällig, ${n.gelb} sollten Sie prüfen. Alle werden automatisch weiter überwacht.`;
+  $("kpis").innerHTML=[["Handlungsbedarf",n.rot,"var(--red)"],["Prüfen",n.gelb,"var(--amber)"],["Unauffällig",n.ok,"var(--ok)"],["Erledigt",n.erledigt,"var(--grey)"]].map(([l,v,c])=>`<div class="kpi"><i style="background:${c}"></i><b>${v}</b><span>${l}</span></div>`).join("");
+  const f=[["offen","Offen",C.filter(isOpen).length],["rot","Handlungsbedarf",n.rot],["gelb","Prüfen",n.gelb],["erledigt","Erledigt",n.erledigt],["alle","Alle",n.total]];
+  $("chips").innerHTML=f.map(([k,l,v])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${l} ${v}</button>`).join("");
+}
+function visible(){
+  return C.filter(c=>{if(!matchQ(c))return false;
+    if(S.filter==="offen")return isOpen(c)||(S.showOk&&c.st==="ok");
+    if(S.filter==="rot")return c.st==="rot"&&c.wf!=="erledigt";
+    if(S.filter==="gelb")return c.st==="gelb"&&c.wf!=="erledigt";
+    if(S.filter==="erledigt")return c.wf==="erledigt";
+    return true}).sort((a,b)=>prio(b)-prio(a)||a.id.localeCompare(b.id));
+}
+function renderList(){
+  const v=visible();
+  $("list").innerHTML=v.length?v.map(c=>{const col=c.wf==="erledigt"?"var(--grey)":COL[c.st];
+    return `<button class="item" data-id="${c.id}" aria-current="${S.sel===c.id}"><span class="dot" style="background:${col}"></span><span><b>${esc(c.title)}</b><small>${c.id} · ${esc(TYPES[c.t].name)} · ${esc(c.gem)}</small></span><span class="side"><strong>${c.st==="ok"?"–":Math.round(c.conf*100)+" %"}</strong>${c.st==="ok"?"":"seit "+dstr(c.since)}</span>${c.st==="ok"?"":`<span class="wf"><span class="tag">${WF[c.wf]}${c.out?": "+c.out:""}</span>${c.rep?'<span class="tag rep">Wiederholung</span>':""}${c.lage?'<span class="tag">Lage prüfen</span>':""}</span>`}</button>`}).join(""):`<div class="empty">${S.q?"Keine Fläche passt zur Suche.":"Nichts zu tun. Alle Flächen in dieser Ansicht sind erledigt."}</div>`;
+}
+
+/* ---------- Karte ---------- */
+const svg=$("map");const NS="http://www.w3.org/2000/svg";
+const full=[0,0,1000,660];let vb=[...full],tgt=[...full];
+const pts=p=>p.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ");
+function buildMap(){
+  let h=`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--wald)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--grey)" stroke-width="2.4"/></pattern></defs>`;
+  h+=`<rect x="-500" y="-500" width="2000" height="1660" fill="var(--weg)"/>`;
+  h+=`<path d="M-40 478 C 120 470, 220 492, 380 482 S 640 470, 760 486 S 960 480, 1040 476" fill="none" stroke="var(--wasser)" stroke-width="11" stroke-linecap="round"/>`;
+  parcels.forEach(P=>{h+=`<polygon points="${pts(P.poly)}" fill="var(--${P.use})" stroke="var(--pline)" stroke-width=".8"/>`});
+  const town=(x0,y0,x1,y1,n)=>{let s="";for(let k=0;k<n;k++){const x=x0+rnd()*(x1-x0),y=y0+rnd()*(y1-y0),w=8+rnd()*12,hh=7+rnd()*10;s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="1.5" fill="var(--dorf)" stroke="var(--pline)" stroke-width=".6" transform="rotate(${(rnd()*14-7).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return s};
+  h+=town(318,290,452,446,46)+town(386,506,544,598,40);
+  h+=`<text x="385" y="372" class="place">Lindenfeld</text><text x="465" y="560" class="place">Haselbach</text>`;
+  h+=`<g id="comp"></g><g id="marks"></g>`;
+  h+=`<g transform="translate(24 640)"><rect x="0" y="-6" width="100" height="5" fill="var(--ink)"/><rect x="50" y="-6" width="50" height="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1"/><text x="0" y="-12" class="scale">0</text><text x="100" y="-12" class="scale" text-anchor="end">200 m</text></g>`;
+  svg.innerHTML=h;
+  const st=document.createElementNS(NS,"style");st.textContent=`.place{font:italic 600 15px "Public Sans",sans-serif;fill:var(--muted);text-anchor:middle;paint-order:stroke;stroke:var(--weg);stroke-width:5px}.scale{font:12px "Public Sans",sans-serif;fill:var(--ink)}`;svg.prepend(st);
+}
+function renderComp(){
+  const g=svg.querySelector("#comp"),m=svg.querySelector("#marks");let h="",mk="";
+  const qOn=!!S.q;
+  C.slice().sort((a,b)=>(a.id===S.sel)-(b.id===S.sel)).forEach(c=>{const P=parcels[c.p];const done=c.wf==="erledigt";const col=done?"var(--grey)":COL[c.st];
+    const fill=c.st==="grau"&&!done?"url(#hatch)":`color-mix(in srgb, ${col} ${c.st==="ok"||done?28:52}%, transparent)`;
+    const dim=qOn&&!matchQ(c)?' opacity=".25"':"";const sel=S.sel===c.id;
+    h+=`<polygon data-id="${c.id}" points="${pts(P.poly)}" fill="${fill}" stroke="${sel?"var(--ink)":col}" stroke-width="${sel?3:1.6}"${dim} style="cursor:pointer"/>`;
+    if(c.t==="lerche"&&c.st!=="grau"&&!c.lage){const [x,y]=cen(P.poly);h+=`<rect x="${x-3}" y="${y-22}" width="6" height="6" fill="var(--bg)" opacity=".85" pointer-events="none"/><rect x="${x-3}" y="${y+16}" width="6" height="6" fill="var(--bg)" opacity=".85" pointer-events="none"/>`}
+    if((c.st==="rot"||c.st==="gelb")&&!done){const [x,y]=cen(P.poly);
+      if(c.st==="rot")mk+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="var(--red)" class="pulse" pointer-events="none"/>`;
+      mk+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${c.st==="rot"?6.5:5.5}" fill="${col}" stroke="var(--bg)" stroke-width="2" pointer-events="none"/>`;}
+  });
+  const s=C.find(c=>c.id===S.sel);
+  if(s&&s.lage){const A=cen(parcels[s.p].poly),B=parcels[s.lage].poly,Bc=cen(B);
+    mk+=`<polygon points="${pts(B)}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="5 4" pointer-events="none"/>`;
+    mk+=`<rect x="${(Bc[0]-3).toFixed(1)}" y="${(Bc[1]-22).toFixed(1)}" width="6" height="6" fill="var(--ink)"/><rect x="${(Bc[0]-3).toFixed(1)}" y="${(Bc[1]+16).toFixed(1)}" width="6" height="6" fill="var(--ink)"/>`;
+    mk+=`<path d="M${(A[0]+10).toFixed(1)} ${A[1].toFixed(1)} L${(Bc[0]-12).toFixed(1)} ${Bc[1].toFixed(1)}" stroke="var(--ink)" stroke-width="2" marker-end="url(#arr)" fill="none"/>`;
+    mk+=`<text x="${((A[0]+Bc[0])/2).toFixed(1)}" y="${(Math.min(A[1],Bc[1])-30).toFixed(1)}" text-anchor="middle" style="font:700 13px 'Public Sans',sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px">Muster erkannt, 140 m östlich</text>`;
+    if(!svg.querySelector("#arr")){const d=svg.querySelector("defs");d.insertAdjacentHTML("beforeend",`<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink)"/></marker>`)}
+  }
+  g.innerHTML=h;m.innerHTML=mk;
+}
+const setVB=v=>{vb=v;svg.setAttribute("viewBox",v.map(n=>n.toFixed(1)).join(" "))};
+let anim=null;const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fitVB(t){const r=svg.getBoundingClientRect(),ar=(r.width||1000)/(r.height||660);let [x,y,w,h]=t;if(w/h<ar){const nw=h*ar;x-=(nw-w)/2;w=nw}else{const nh=w/ar;y-=(nh-h)/2;h=nh}return[x,y,w,h]}
+function goTo(t){tgt=t;const target=fitVB(t);if(anim)cancelAnimationFrame(anim);if(reduce){setVB(target);return}const from=[...vb],t0=performance.now();
+  const step=now=>{const k=Math.min(1,(now-t0)/450),e=1-Math.pow(1-k,3);setVB(from.map((f,i)=>f+(target[i]-f)*e));if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function focusCase(c){const P=parcels[c.p].poly.concat(c.lage?parcels[c.lage].poly:[]);const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);const pad=150;goTo([Math.min(...xs)-pad,Math.min(...ys)-pad,Math.max(...xs)-Math.min(...xs)+pad*2,Math.max(...ys)-Math.min(...ys)+pad*2])}
+function zoom(f){const [x,y,w,h]=vb,cx=x+w/2,cy=y+h/2;const nw=Math.min(1600,Math.max(120,w*f)),nh=h*nw/w;goTo([cx-nw/2,cy-nh/2,nw,nh])}
+
+/* ---------- Diagramm ---------- */
+function chart(el,c){
+  const W=el.clientWidth,H=el.clientHeight;if(!W)return;const m={l:34,r:10,t:22+(c.ev.length>1?14:0),b:24};
+  const X=d=>m.l+d/365*(W-m.l-m.r),Y=v=>m.t+(1-v)*(H-m.t-m.b);const k=TYPES[c.t].k;
+  let s="";[0,.5,1].forEach(v=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${de(v,1)}</text>`});
+  const mon=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"],md=[0,31,59,90,120,151,181,212,243,273,304,334];
+  md.forEach((d,i)=>{if(W<420&&i%2)return;s+=`<text x="${X(d+15)}" y="${H-6}" text-anchor="middle">${mon[i]}</text>`});
+  const days=[];for(let d=0;d<=365;d+=1)days.push(d);
+  s+=`<path d="M${days.map(d=>X(d).toFixed(1)+","+Y(ip(k,d,2)).toFixed(1)).join(" L")} L${days.slice().reverse().map(d=>X(d).toFixed(1)+","+Y(ip(k,d,1)).toFixed(1)).join(" L")} Z" fill="color-mix(in srgb, var(--ok) 22%, transparent)" stroke="color-mix(in srgb, var(--ok) 70%, transparent)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  s+=`<line x1="${X(TODAY)}" x2="${X(TODAY)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--muted)" stroke-dasharray="2 3"/><text x="${X(TODAY)+3}" y="${H-m.b-6}" text-anchor="start" style="font-size:11.5px">heute</text>`;
+  c.ev.forEach(([d,l],i)=>{const right=X(d)>W*.58;s+=`<line x1="${X(d)}" x2="${X(d)}" y1="${14+i*14-4}" y2="${H-m.b}" stroke="var(--red)" stroke-width="1.2"/><text x="${right?X(d)-4:X(d)+4}" y="${14+i*14}" text-anchor="${right?"end":"start"}" style="fill:var(--red);font-weight:700">${esc(l)} ${dstr(d)}</text>`});
+  s+=`<polyline points="${c.pts.map(q=>X(q.d).toFixed(1)+","+Y(q.y).toFixed(1)).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity=".7"/>`;
+  c.pts.forEach(q=>{s+=`<circle cx="${X(q.d).toFixed(1)}" cy="${Y(q.y).toFixed(1)}" r="${q.out?4.6:3.4}" fill="${q.out?"var(--red)":"var(--ink)"}" stroke="var(--bg)" stroke-width="1.5"/>`});
+  el.innerHTML=`<svg aria-label="NDVI-Verlauf 2026">${s}</svg>`;
+}
+
+/* ---------- Detail ---------- */
+let ro=null;
+function renderDetail(){
+  const c=C.find(x=>x.id===S.sel);const el=$("detail");if(!c){el.innerHTML='<p class="empty">Wählen Sie links eine Fläche.</p>';return}
+  const done=c.wf==="erledigt",col=done?"var(--grey)":COL[c.st],bg=done?"var(--panel)":{rot:"var(--redbg)",gelb:"var(--amberbg)",grau:"var(--panel)",ok:"var(--okbg)"}[c.st];
+  const T=TYPES[c.t];const nS=c.pts.length;
+  const conf=c.st==="ok"?`${nS} von ${nS} Aufnahmen im Korridor`:c.st==="grau"?`nur ${nS} verwertbare Aufnahmen`:c.lage?"Muster an anderer Stelle erkannt":`${c.nOut} von ${c.nAfter} Aufnahmen seit ${dstr(c.ev.length?c.ev[0][0]:0)} außerhalb`;
+  const btns=done?`<button class="btn" data-act="reopen">Wieder öffnen</button>`:c.st==="ok"?`<button class="btn" data-act="watch">Auf Beobachtung setzen</button>`:
+    `${c.wf==="neu"?'<button class="btn primary" data-act="bearb">Übernehmen</button>':""}${c.wf!=="termin"?'<button class="btn" data-act="termin">Vor-Ort-Termin</button>':""}<button class="btn" data-act="brief">Schreiben entwerfen</button><button class="btn" data-act="erledigt">Erledigt</button><button class="btn" data-act="fehl">Fehlalarm</button>`;
+  el.innerHTML=`
+  <div class="d-head"><span class="pill" style="background:${bg};color:${col}">${done?"Erledigt"+(c.out?": "+c.out:""):LBL[c.st]}</span>${!done&&c.wf!=="-"?`<span class="tag">${WF[c.wf]}</span>`:""}${c.rep?'<span class="tag rep">Wiederholung</span>':""}</div>
+  <h2>${esc(c.st==="ok"?T.name:c.title)}</h2>
+  <p class="sub">${c.id} · ${esc(T.name)} · ${de(c.ha,1)} ha · Gemarkung ${esc(c.gem)}, Flur ${c.flur}, Flurstück ${c.fst}</p>
+  <p class="befund">${esc(c.bef)}</p>
+  <div class="fig" id="fig"></div>
+  <div class="figlegend"><span><i style="background:color-mix(in srgb,var(--ok) 30%,transparent);border:1px dashed var(--ok)"></i>erlaubt laut Auflagen</span><span><i style="background:var(--ink);border-radius:50%"></i>gemessen (NDVI)</span><span><i style="background:var(--red);border-radius:50%"></i>außerhalb</span></div>
+  <dl class="facts">
+    <dt>Sicherheit</dt><dd>${c.st==="grau"?"keine Bewertung":Math.round(c.conf*100)+" %"}<div class="meter"><i style="width:${Math.round(c.conf*100)}%;background:${col}"></i></div><span style="color:var(--muted);font-size:13px">${conf}</span></dd>
+    <dt>Vorhaben</dt><dd>${esc(c.vh)}</dd>
+    <dt>Bescheid</dt><dd>vom ${c.bs}</dd>
+    <dt>Aufnahmen</dt><dd>${nS} wolkenfreie Sentinel-2-Szenen 2026</dd>
+  </dl>
+  <div class="sec">Auflagen laut Bescheid</div>
+  <ul class="rules">${T.rules.map((r,i)=>{const bad=!done&&c.viol.includes(i)&&c.st!=="ok";return `<li><b style="color:${bad?"var(--red)":"var(--ok)"}">${bad?"✕":"✓"}</b><span${bad?' style="font-weight:600"':""}>${esc(r)}</span></li>`}).join("")}</ul>
+  <div class="sec">Empfehlung</div>
+  <p class="advice">${esc(c.emp)}</p>
+  <div class="actions">${btns}</div>
+  ${c.log.length?`<div class="sec">Verlauf</div><ul class="log">${c.log.slice().reverse().map(([d,t])=>`<li><b>${d}</b><span>${esc(t)}</span></li>`).join("")}</ul>`:""}`;
+  const fig=$("fig");if(ro)ro.disconnect();ro=new ResizeObserver(()=>chart(fig,c));ro.observe(fig);chart(fig,c);
+}
+
+/* ---------- Aktionen ---------- */
+function toast(msg,snap){$("toastmsg").textContent=msg;S.undo=snap;$("undo").hidden=!snap;$("toast").hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{$("toast").hidden=true},6000)}
+function act(a){
+  const c=C.find(x=>x.id===S.sel);if(!c)return;const snap={id:c.id,wf:c.wf,out:c.out,st:c.st,log:c.log.slice()};const today="04.12.";
+  if(a==="brief"){openLetter(c);return}
+  if(a==="bearb"){c.wf="bearb";c.log.push([today,"Bearbeitung übernommen"]);toast(`${c.id} übernommen`,snap)}
+  if(a==="termin"){c.wf="termin";c.log.push([today,"Vor-Ort-Termin für 11.12. vorgemerkt"]);toast("Vor-Ort-Termin für den 11.12. vorgemerkt",snap)}
+  if(a==="erledigt"){c.wf="erledigt";c.out="bestätigt";c.log.push([today,"Als erledigt markiert"]);toast(`${c.id} erledigt`,snap)}
+  if(a==="fehl"){c.wf="erledigt";c.out="Fehlalarm";c.log.push([today,"Als Fehlalarm gemeldet, Rückmeldung an das Modell"]);toast("Danke. Ähnliche Muster werden künftig vorsichtiger bewertet.",snap)}
+  if(a==="reopen"){c.wf="neu";c.out=undefined;c.log.push([today,"Wieder geöffnet"]);toast(`${c.id} wieder geöffnet`,snap)}
+  if(a==="watch"){c.st="gelb";c.wf="neu";c.title="Manuell zur Beobachtung";c.log.push([today,"Manuell auf Beobachtung gesetzt"]);toast(`${c.id} wird beobachtet`,snap)}
+  render();
+}
+function undo(){const u=S.undo;if(!u)return;const c=C.find(x=>x.id===u.id);Object.assign(c,{wf:u.wf,out:u.out,st:u.st,log:u.log});if(c.st==="ok")c.title="Unauffällig";S.undo=null;$("toast").hidden=true;render()}
+function openLetter(c){
+  const T=TYPES[c.t];const frist=new Date(YEAR,11,18);
+  $("letter").value=`Betreff: Kompensationsmaßnahme ${c.id} (${T.name}), Gemarkung ${c.gem}, Flur ${c.flur}, Flurstück ${c.fst}\nVorhaben: ${c.vh}, Bescheid vom ${c.bs}\n\nSehr geehrte Damen und Herren,\n\nbei der regelmäßigen Kontrolle der Kompensationsflächen anhand von Satellitenaufnahmen ist uns auf der oben genannten Fläche Folgendes aufgefallen:\n\n${c.bef}\n\nNach dem Bescheid gilt für diese Fläche: ${T.rules.filter((r,i)=>c.viol.includes(i)).join("; ")||T.rules.join("; ")}.\n\nWir bitten Sie, uns bis zum ${frist.toLocaleDateString("de-DE")} mitzuteilen, wie es zu der Abweichung gekommen ist und wie die Maßnahme wieder auflagengemäß umgesetzt wird. Gern können Sie uns dazu auch telefonisch erreichen.\n\nMit freundlichen Grüßen\nIm Auftrag\n\n[Name]\nUntere Naturschutzbehörde Kreis Musterland`;
+  $("copied").textContent="";$("modal").hidden=false;$("letter").focus();
+}
+
+/* ---------- Ereignisse ---------- */
+function select(id,fly=true){S.sel=id;renderList();renderComp();renderDetail();const c=C.find(x=>x.id===id);if(fly&&c)focusCase(c);
+  if(matchMedia("(max-width:760px)").matches)$("detail").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})}
+function render(){renderTop();renderList();renderComp();renderDetail()}
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.filter=b.dataset.f;renderTop();renderList()});
+$("list").addEventListener("click",e=>{const b=e.target.closest(".item");if(b)select(b.dataset.id)});
+$("list").addEventListener("keydown",e=>{if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;const v=visible();const i=v.findIndex(c=>c.id===S.sel);const n=v[Math.max(0,Math.min(v.length-1,i+(e.key==="ArrowDown"?1:-1)))];if(n){e.preventDefault();select(n.id);const b=$("list").querySelector(`[data-id="${n.id}"]`);if(b)b.focus()}});
+$("detail").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b)act(b.dataset.act)});
+$("q").addEventListener("input",e=>{S.q=e.target.value.trim();renderList();renderComp()});
+$("showok").addEventListener("change",e=>{S.showOk=e.target.checked;renderList()});
+$("gotoLage").addEventListener("click",()=>{S.filter="offen";renderTop();select("KM-0705")});
+$("undo").addEventListener("click",undo);
+$("mclose").addEventListener("click",()=>{$("modal").hidden=true});
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")$("modal").hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("modal").hidden=true});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("letter").value);$("copied").textContent="Kopiert."}catch(err){$("letter").select();$("copied").textContent="Text markiert. Mit Strg+C kopieren."}});
+$("zin").addEventListener("click",()=>zoom(.65));$("zout").addEventListener("click",()=>zoom(1.5));$("zall").addEventListener("click",()=>goTo(full));
+let drag=null,moved=false;
+svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,vb:[...vb]};moved=false;svg.setPointerCapture(e.pointerId)});
+svg.addEventListener("pointermove",e=>{const tip=$("tip");
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.classList.add("drag")}
+    if(moved){const r=svg.getBoundingClientRect(),s=drag.vb[2]/r.width;if(anim)cancelAnimationFrame(anim);setVB([drag.vb[0]-dx*s,drag.vb[1]-dy*s,drag.vb[2],drag.vb[3]])}tip.hidden=true;return}
+  const t=e.target.closest&&e.target.closest("polygon[data-id]");if(!t){tip.hidden=true;return}
+  const c=C.find(x=>x.id===t.dataset.id);const r=svg.parentNode.getBoundingClientRect();tip.textContent=`${c.id} · ${c.st==="ok"?TYPES[c.t].name+", unauffällig":c.title}`;tip.style.left=(e.clientX-r.left)+"px";tip.style.top=(e.clientY-r.top)+"px";tip.hidden=false});
+svg.addEventListener("pointerup",e=>{svg.classList.remove("drag");const wasDrag=moved;drag=null;if(wasDrag){tgt=[...vb];return}const t=document.elementFromPoint(e.clientX,e.clientY);const p=t&&t.closest&&t.closest("polygon[data-id]");if(p)select(p.dataset.id,false)});
+svg.addEventListener("pointerleave",()=>{$("tip").hidden=true});
+const mapRO=new ResizeObserver(()=>{if(anim)cancelAnimationFrame(anim);setVB(fitVB(tgt))});
+
+S.sel=(visible()[0]||C[0]).id;buildMap();render();setVB(fitVB(full));mapRO.observe(svg);
+}
+</script>
+
+<script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+</body>
+</html>
