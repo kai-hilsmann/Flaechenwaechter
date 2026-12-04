@@ -11,11 +11,12 @@
 <meta name="application-name" content="Flächenwächter">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Flächenwächter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: ein Werkzeug für die Sachbearbeitung einer unteren Naturschutzbehörde
    IDEA ein ruhiger Posteingang über der Flurkarte: alles wird überwacht, gemeldet wird nur, was Handeln verlangt
@@ -139,6 +140,10 @@ button,input,textarea{font:inherit;color:inherit}
 .sat svg{display:block;width:100%;height:100%;overflow:visible}
 .sat-tag{font:700 11px/1 "Public Sans",system-ui,sans-serif;letter-spacing:.03em;color:#eaf5ee;background:rgba(12,24,18,.74);border:1px solid rgba(255,255,255,.16);padding:4px 8px;border-radius:999px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.satlayer{display:none}}
+/* Logo (Feldlerche auf dem F) */
+.brand .logo{width:40px;height:40px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.brand .logo svg{width:27px;height:32px}
+.brand b{font-family:Poppins,"Public Sans",system-ui,sans-serif;font-weight:700;letter-spacing:0}
 </style>
 
 <style>html{-webkit-text-size-adjust:100%}body{margin:0}.top{padding-top:calc(12px + env(safe-area-inset-top,0px))!important}.foot{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}</style>
@@ -147,7 +152,7 @@ button,input,textarea{font:inherit;color:inherit}
 <div class="app">
   <header class="top pad">
     <div class="brand">
-      <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#f2f8f3" opacity=".14"/><path d="M7 25 L13 9 L19 25 Z" fill="#cfe7b8"/><path d="M15 25 L21 13 L27 25 Z" fill="#f1e2a8"/><circle cx="24.5" cy="9.5" r="3.6" fill="none" stroke="#f2f8f3" stroke-width="2"/><path d="M27 12 L30 15" stroke="#f2f8f3" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span class="logo" aria-hidden="true"><svg viewBox="222 114 383 458"><path fill="#025b2e" d="M291 232 H460 V302 H389 A76 76 0 0 0 313 378 V570 H224 V299 Z"/><path fill="#025b2e" d="M487 321 H588 V570 H374 V459 H460 V403 H374 V378 A18 18 0 0 1 392 360 H487 Z"/><rect fill="#f6e0a0" x="484" y="172" width="119" height="124"/><g fill="#f6e0a0"><g transform="translate(422.5 502)"><path d="M-18 2 C-14 2 -10 4 -8 7 C-6 2 -3 0 0 0 C3 0 6 2 8 7 C10 4 14 2 18 2 C22 4 23 9 22 15 C21 26 12 34 0 35 C-12 34 -21 26 -22 15 C-23 9 -22 4 -18 2 Z"/><rect x="-2.6" y="33" width="5.2" height="35"/></g><g transform="translate(481 502)"><path d="M-18 2 C-14 2 -10 4 -8 7 C-6 2 -3 0 0 0 C3 0 6 2 8 7 C10 4 14 2 18 2 C22 4 23 9 22 15 C21 26 12 34 0 35 C-12 34 -21 26 -22 15 C-23 9 -22 4 -18 2 Z"/><rect x="-2.6" y="33" width="5.2" height="35"/></g><g transform="translate(540.5 498)"><path d="M-18 2 C-14 2 -10 4 -8 7 C-6 2 -3 0 0 0 C3 0 6 2 8 7 C10 4 14 2 18 2 C22 4 23 9 22 15 C21 26 12 34 0 35 C-12 34 -21 26 -22 15 C-23 9 -22 4 -18 2 Z"/><rect x="-2.6" y="33" width="5.2" height="39"/></g></g><path fill="#025b2e" fill-rule="evenodd" d="M451.5 138.3 L439.3 134.8 L437.7 132.5 L430.0 125.3 L429.0 121.2 L427.7 119.2 L425.3 117.2 L422.5 115.8 L420.0 115.7 L419.5 116.2 L420.2 118.0 L419.7 119.2 L414.7 117.0 L411.2 116.8 L409.7 118.0 L411.3 120.0 L410.8 121.0 L405.7 120.7 L400.7 122.2 L399.3 123.3 L400.0 124.8 L407.3 127.0 L408.2 128.3 L405.8 130.2 L403.0 133.7 L400.2 139.2 L397.8 145.8 L395.3 148.5 L375.2 159.0 L362.7 167.0 L335.0 186.5 L293.5 203.2 L290.7 205.2 L291.7 206.7 L294.7 207.5 L307.8 207.8 L350.7 203.8 L359.3 207.8 L364.5 209.2 L365.3 210.0 L367.8 223.0 L367.8 228.2 L366.2 231.3 L365.2 232.0 L295.8 232.0 L290.2 233.8 L460.2 233.8 L460.2 232.5 L459.5 232.0 L411.8 231.8 L407.3 227.3 L403.8 226.2 L400.5 226.2 L399.0 225.3 L391.8 208.0 L392.7 206.3 L398.5 203.7 L405.7 198.8 L414.8 190.2 L419.7 183.3 L423.8 175.5 L425.8 170.3 L428.0 161.8 L432.0 159.0 L435.7 154.8 L438.0 150.0 L439.5 144.3 L441.0 143.2 L451.3 139.2 Z M374.2 210.0 L383.5 209.2 L384.2 209.8 L393.2 230.3 L392.7 232.0 L385.7 231.8 L382.0 228.3 L378.7 226.8 L375.5 226.3 L374.5 225.5 L373.5 210.7 Z M420.10 138.50 a4.07 4.07 0 1 0 8.14 0 a4.07 4.07 0 1 0 -8.14 0 Z"/></svg></span>
       <div><b>Flächenwächter</b><span>Kreis Musterland · Untere Naturschutzbehörde</span></div>
     </div>
     <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13 L18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Fläche, Maßnahme, Gemarkung, Vorhaben …" aria-label="Suche" autocomplete="off"></label>
@@ -187,7 +192,7 @@ button,input,textarea{font:inherit;color:inherit}
     <aside class="col detail" id="detail" aria-live="polite"></aside>
   </main>
 
-  <footer class="foot pad"><span>Demo mit erfundenen Flächen, Vorhaben und Messwerten · Zielbild für die fernerkundliche Kontrolle produktionsintegrierter Kompensation</span><span>Promotionsprojekt PIK · FH Südwestfalen</span></footer>
+  <footer class="foot pad"><span>Demo mit erfundenen Flächen, Vorhaben und Messwerten · Zielbild für die fernerkundliche Kontrolle produktionsintegrierter Kompensation</span><span>Promotionsprojekt PIK · FH Südwestfalen · Entwickelt von Kai Hilsmann</span></footer>
 </div>
 
 <div class="toast" id="toast" hidden><span id="toastmsg"></span><button id="undo">Rückgängig</button></div>
