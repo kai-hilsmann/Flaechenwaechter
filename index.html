@@ -144,6 +144,132 @@ button,input,textarea{font:inherit;color:inherit}
 .brand .logo{width:40px;height:40px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.18)}
 .brand .logo svg{width:27px;height:32px}
 .brand b{font-family:Poppins,"Public Sans",system-ui,sans-serif;font-weight:700;letter-spacing:0}
+/* ---------- Menüleiste: Laptop als Reiter im grünen Band, Telefon als Leiste unten ---------- */
+.menu{display:flex;gap:2px;background:var(--brand);padding-top:2px}
+.menu a{display:flex;align-items:center;gap:8px;padding:9px 14px 10px;border-radius:10px 10px 0 0;color:rgba(242,248,243,.84);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
+.menu a svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.menu a:hover{color:#fff;background:rgba(255,255,255,.09)}
+.menu a.on{background:var(--bg);color:var(--ink)}
+.menu a:focus-visible{outline:3px solid var(--brand2);outline-offset:-3px}
+@media (min-width:1181px){.app{display:flex;flex-direction:column}.app>*{flex:none}.app>.main,.app>.view{flex:1 1 auto;min-height:0}.view{overflow:auto}}
+@media (max-width:760px){
+  .menu{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-top:1px solid var(--line)}
+  .menu a{flex-direction:column;gap:3px;padding:2px 0;border-radius:0;color:var(--muted);font-size:11px;min-height:48px;justify-content:center}
+  .menu a svg{width:22px;height:22px;padding:4px 16px;box-sizing:content-box;border-radius:999px}
+  .menu a:hover{background:none;color:var(--ink)}
+  .menu a.on{background:none;color:var(--ink)}
+  .menu a.on svg{background:color-mix(in srgb,var(--brand2) 24%,transparent);color:var(--brand2)}
+  .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+}
+/* ---------- Kontrolltour ---------- */
+body[data-view=tour] .inbox,body[data-view=tour] .detail{display:none}
+@media (min-width:1181px){body[data-view=tour] .main{grid-template-columns:420px minmax(0,1fr)}}
+@media (max-width:1180px) and (min-width:761px){body[data-view=tour] .main{grid-template-columns:360px minmax(0,1fr);grid-template-rows:auto}body[data-view=tour] .tourpanel{grid-row:1}body[data-view=tour] .mapwrap{grid-row:1;position:sticky;top:0;align-self:start;height:min(100vh,760px)}}
+.tourpanel{border-right:1px solid var(--line);padding:16px 18px 24px max(5vw,16px,env(safe-area-inset-left,0px))}
+@media (max-width:760px){.tourpanel{order:2;border-right:0;padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}}
+.tourpanel h2{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.02em;font-weight:800}
+.tp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px}
+.tp-stats div{padding:9px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.tp-stats b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
+.tp-stats span{display:block;font-size:12px;color:var(--muted);line-height:1.3}
+.tp-prog{height:8px;border-radius:5px;background:var(--line);overflow:hidden}
+.tp-prog i{display:block;height:100%;background:var(--ok);border-radius:5px;transition:width .3s}
+.tp-progl{margin:5px 0 0;font-size:13px;color:var(--muted)}
+.stops{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.stop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.stop.hl{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.stop.ok{background:var(--okbg)}
+.stop .num{width:36px;height:36px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;cursor:pointer;display:grid;place-items:center;grid-row:1/3}
+.stop.ok .num{background:var(--ok);color:#fff}
+.stop .num:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+.stop b{display:block;font-size:15px;line-height:1.3}
+.stop small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+.check{margin:6px 0 0;padding-left:18px;font-size:13px;display:grid;gap:2px}
+.donebox{grid-column:2;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-height:36px;cursor:pointer;width:max-content}
+.donebox input,.pick input{width:20px;height:20px;margin:0;accent-color:var(--brand2);flex:none}
+.tp-back{font-size:13px;color:var(--muted);margin:8px 0 0}
+.pick{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.pick summary{cursor:pointer;font-weight:700;font-size:14px;min-height:28px;display:flex;align-items:center}
+.pick label{display:flex;align-items:center;gap:9px;font-size:14px;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}
+.pick label:first-of-type{margin-top:8px}
+.pick .dot{width:10px;height:10px;border-radius:50%;flex:none}
+/* ---------- Saisonkalender und Jahresbericht ---------- */
+.view{padding-top:22px;padding-bottom:40px}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:18px}
+.vh h1{margin:0;font-size:clamp(24px,2.3vw,32px);line-height:1.1;letter-spacing:-.02em;font-weight:800}
+.vh p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.vh .actions{margin:0}
+.small{font-size:13px;color:var(--muted);margin:8px 0 0}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin-bottom:22px;align-items:start}
+.box{padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.box h3{margin:0 0 8px;font-size:15px}
+.next{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.next li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;font-size:14px;align-items:baseline}
+.next li b{font-variant-numeric:tabular-nums}
+.next li small{display:block;color:var(--muted);font-size:12.5px}
+.hint2{display:block;margin-top:12px;padding:9px 11px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:13.5px}
+.passes{display:flex;flex-wrap:wrap;gap:6px}
+.passes span{padding:6px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.passes span:first-child{border-color:var(--brand2);color:var(--brand2);font-weight:700}
+.cal{display:grid;grid-template-columns:230px minmax(0,1fr);column-gap:18px}
+.cal .mh{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:12px;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.cal .mh span{padding-left:3px;border-left:1px solid var(--line)}
+.cal .mh b{font-weight:600}.cal .mh .s{display:none}
+.cal .mh .nowlab{position:absolute;top:-17px;transform:translateX(-50%);font-size:11.5px;font-weight:700;color:var(--brand2);font-style:normal}
+.cal .corner{border-bottom:1px solid var(--line)}
+.cal .lab{padding:12px 0;border-bottom:1px solid var(--line)}
+.cal .lab b{display:block;font-size:15px;line-height:1.3}
+.cal .lab small{color:var(--muted);font-size:13px}
+.cal .tl{padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.bar{position:relative;height:54px;border-radius:8px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.bar svg{position:absolute;inset:0;width:100%;height:100%}
+.bar .band{position:absolute;top:0;bottom:0}
+.bar .band.verbot{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 30%,transparent) 0 5px,color-mix(in srgb,var(--red) 10%,transparent) 5px 10px);border-right:2px solid var(--red)}
+.bar .band.pflicht{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--amber) 34%,transparent) 0 5px,color-mix(in srgb,var(--amber) 12%,transparent) 5px 10px);border-left:2px solid var(--amber);border-right:2px solid var(--amber)}
+.bar .evm{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--ok)}
+.bar .now{position:absolute;top:-2px;bottom:-2px;width:0;border-left:2px dashed var(--brand2)}
+.tl .txt{margin:7px 0 0;font-size:13px;color:var(--muted);line-height:1.45}
+.callegend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:13px;color:var(--muted)}
+.callegend span{display:flex;align-items:center;gap:7px}
+.callegend i{display:inline-block;width:22px;height:12px;border-radius:3px}
+@media (max-width:760px){.cal{grid-template-columns:minmax(0,1fr)}.cal .corner{display:none}.cal .lab{border-bottom:0;padding-bottom:0}.cal .mh .l{display:none}.cal .mh .s{display:inline}.cal .mh{margin-top:16px}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.tile{padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.tile b{display:block;font-size:26px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.15}
+.tile span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.rsec h2{margin:0 0 10px;font-size:17px;font-weight:800}
+.rsec+.rsec,.rsec h2+ol+h2{margin-top:22px}.rgrid>.rsec{margin-top:0}
+.lead{font-size:16px;line-height:1.6;margin:0 0 22px;max-width:860px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px 40px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.trow small{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stack{grid-column:1/3;display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.stack i{display:block;height:100%}
+.rlist{list-style:none;margin:0 0 6px;padding:0}
+.rlist li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rlist li small{display:block;color:var(--muted);font-size:12.5px}
+.rlist li b{font-size:16px;font-variant-numeric:tabular-nums}
+.slegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.slegend span{display:flex;align-items:center;gap:6px}
+.slegend i{display:inline-block;width:11px;height:11px;border-radius:3px}
+/* ---------- Drucken: Tour und Bericht sauber auf Papier ---------- */
+@page{margin:14mm}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body[data-view=tour] .top,body[data-view=tour] .menu,body[data-view=tour] .hero,body[data-view=tour] .foot,
+  body[data-view=bericht] .top,body[data-view=bericht] .menu,body[data-view=bericht] .foot,
+  body[data-view=kalender] .top,body[data-view=kalender] .menu,body[data-view=kalender] .foot,
+  .toast,.modal,.mapui,.legend,.tip,.satlayer,.noprint{display:none!important}
+  body[data-view] {padding-bottom:0!important}
+  body[data-view] .app{display:block;height:auto;padding-bottom:0}
+  body[data-view=tour] .main{display:flex;flex-direction:column}
+  body[data-view=tour] .mapwrap{order:-1;position:relative;height:380px;border:1px solid #bbb;border-radius:8px;break-inside:avoid}
+  body[data-view=tour] #map{position:static;width:100%;height:378px}
+  body[data-view=tour] .tourpanel{border:0;padding:12px 0 0;overflow:visible}
+  .stop{break-inside:avoid}
+  .view{overflow:visible;padding-top:0}
+}
 </style>
 
 <style>html{-webkit-text-size-adjust:100%}body{margin:0}.top{padding-top:calc(12px + env(safe-area-inset-top,0px))!important}.foot{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}</style>
@@ -156,8 +282,14 @@ button,input,textarea{font:inherit;color:inherit}
       <div><b>Flächenwächter</b><span>Kreis Musterland · Untere Naturschutzbehörde</span></div>
     </div>
     <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13 L18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Fläche, Maßnahme, Gemarkung, Vorhaben …" aria-label="Suche" autocomplete="off"></label>
-    <div class="stand">Letzte Auswertung <b>02.12.2026</b> · Sentinel-2 · 22 wolkenfreie Aufnahmen 2026</div>
+    <div class="stand">Letzte Auswertung <b>02.12.2026</b> · Sentinel-2 · 21 wolkenfreie Aufnahmen 2026</div>
   </header>
+  <nav class="menu pad" id="menu" aria-label="Hauptmenü">
+    <a href="#uebersicht" data-view="uebersicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>Übersicht</span></a>
+    <a href="#tour" data-view="tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg><span>Kontrolltour</span></a>
+    <a href="#kalender" data-view="kalender"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M8 14.5h3M8 17.5h7"/></svg><span>Saisonkalender</span></a>
+    <a href="#bericht" data-view="bericht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M6 21v-6M11 21V5M16 21v-9M21 21V9"/></svg><span>Jahresbericht</span></a>
+  </nav>
 
   <section class="hero pad">
     <div><h1 id="headline">7 von 41 Flächen brauchen Ihre Aufmerksamkeit</h1><p id="subline">Alle übrigen Kompensationsflächen werden weiter überwacht und sind unauffällig.</p></div>
@@ -177,6 +309,8 @@ button,input,textarea{font:inherit;color:inherit}
       </div>
     </aside>
 
+    <aside class="col tourpanel" id="tourpanel" aria-label="Kontrolltour" hidden></aside>
+
     <section class="mapwrap" aria-label="Karte">
       <svg id="map" role="img" aria-label="Flurkarte mit Kompensationsflächen"></svg>
       <div class="mapui"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zall" aria-label="Gesamtansicht">⤢</button></div>
@@ -191,6 +325,9 @@ button,input,textarea{font:inherit;color:inherit}
 
     <aside class="col detail" id="detail" aria-live="polite"></aside>
   </main>
+
+  <section class="view pad" id="v-kalender" aria-labelledby="kal-h" hidden></section>
+  <section class="view pad" id="v-bericht" aria-labelledby="ber-h" hidden></section>
 
   <footer class="foot pad"><span>Demo mit erfundenen Flächen, Vorhaben und Messwerten · Zielbild für die fernerkundliche Kontrolle produktionsintegrierter Kompensation</span><span>Promotionsprojekt PIK · FH Südwestfalen · Entwickelt von Kai Hilsmann</span></footer>
 </div>
@@ -493,6 +630,7 @@ svg.addEventListener("pointerleave",()=>{$("tip").hidden=true});
 const mapRO=new ResizeObserver(()=>{if(anim)cancelAnimationFrame(anim);setVB(fitVB(tgt))});
 
 S.sel=(visible()[0]||C[0]).id;buildMap();render();setVB(fitVB(full));mapRO.observe(svg);
+window.FW={C,TYPES,SCENES,parcels,cen,ha,area,S,select,render,renderComp,goTo,focusCase,full,dstr,de,esc,YEAR,TODAY,COL,LBL,WF,isOpen,svg,NS,ip,counts,toast};
 }
 </script>
 <script>
@@ -538,5 +676,222 @@ schedule(2500);
 </script>
 
 <script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+<script>
+/* ---------- Menü: Übersicht · Kontrolltour · Saisonkalender · Jahresbericht ---------- */
+(()=>{const F=window.FW;if(!F)return;
+const {C,TYPES,SCENES,parcels,cen,esc,de,dstr,YEAR,TODAY,isOpen,svg,NS,ip,toast,COL}=F;
+const $=id=>document.getElementById(id);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NAMES={uebersicht:"Übersicht",tour:"Kontrolltour",kalender:"Saisonkalender",bericht:"Jahresbericht"};
+const store={get(k,d){try{const v=localStorage.getItem("fw."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("fw."+k,JSON.stringify(v))}catch(e){}}};
+const n1=(n,s,p)=>`${n} ${n===1?s:p}`;
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const todayStr=dstr(TODAY)+YEAR;
+const MD=[0,31,59,90,120,151,181,212,243,273,304,334];
+const doy=(m,d)=>MD[m-1]+d;
+const MON=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+
+/* Textfenster (nutzt das vorhandene Dialogfenster, Titel wird danach zurückgesetzt) */
+const modal=$("modal"),mt=$("mtitle"),defTitle=mt.textContent;
+new MutationObserver(()=>{if(modal.hidden)mt.textContent=defTitle}).observe(modal,{attributes:true,attributeFilter:["hidden"]});
+function showText(title,t){mt.textContent=title;$("letter").value=t;$("copied").textContent="";modal.hidden=false;$("letter").focus()}
+async function copyText(title,t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){showText(title,t)}}
+
+/* ---------- Kontrolltour ---------- */
+const tour=(()=>{
+  const START={x:385,y:336,name:"Dorfplatz Lindenfeld"};
+  const KM=0.002*1.3,KMH=28,STOP=15;   /* 1 Karteneinheit = 2 m, Umwegfaktor 1,3 auf Feldwegen */
+  const layer=document.createElementNS(NS,"g");layer.id="tourlayer";layer.setAttribute("pointer-events","none");layer.style.display="none";svg.appendChild(layer);
+  const panel=$("tourpanel");
+  const RANK={rot:0,gelb:1,grau:2};
+  const cands=()=>C.filter(c=>isOpen(c)&&c.st in RANK).sort((a,b)=>RANK[a.st]-RANK[b.st]||a.id.localeCompare(b.id));
+  let pick=new Set(store.get("tour.pick",C.filter(c=>isOpen(c)&&c.st==="rot").map(c=>c.id)));
+  let done=new Set(store.get("tour.done",[]));
+  let plan={route:[],km:0,total:0},active=false,hl=null,pickOpen=false;
+  const pos=c=>{const [x,y]=cen(parcels[c.p].poly);return{x,y,c}};
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const loop=r=>{if(!r.length)return 0;let s=0,p=START;r.forEach(q=>{s+=dist(p,q);p=q});return s+dist(p,START)};
+  function optimize(list){
+    const rest=list.map(pos),route=[];let cur=START;
+    while(rest.length){let bi=0,bd=Infinity;rest.forEach((p,i)=>{const d=dist(cur,p);if(d<bd){bd=d;bi=i}});cur=rest.splice(bi,1)[0];route.push(cur)}
+    let better=true,guard=0;
+    while(better&&guard++<100){better=false;
+      for(let i=0;i<route.length-1;i++)for(let k=i+1;k<route.length;k++){
+        const r2=[...route.slice(0,i),...route.slice(i,k+1).reverse(),...route.slice(k+1)];
+        if(loop(r2)<loop(route)-1e-6){route.splice(0,route.length,...r2);better=true}}}
+    return route;
+  }
+  const CHECK={gruen:"Grasnarbe, Schnitt und Düngespuren ansehen",blueh:"Blühaspekt ansehen, Breite messen",brache:"Bewuchs und Spuren von Bodenbearbeitung ansehen",getr:"Reihenabstand und Bestandsdichte prüfen",lerche:"Fenster zählen, Lage notieren",kiebitz:"Offenen Boden und Bewirtschaftung prüfen"};
+  const checks=c=>{const T=TYPES[c.t];const a=c.viol.map(i=>"Auflage prüfen: "+T.rules[i]);a.push(CHECK[c.t]);if(c.lage)a.push("Auch den Schlag 140 m östlich ansehen");a.push("Fotos mit Standort machen");return a};
+  const hmShort=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,"0")} Std.`;
+  const hm=m=>{const h=Math.floor(m/60),mm=m%60;return h?`${h} Std. ${String(mm).padStart(2,"0")} Min.`:`${mm} Min.`};
+  function compute(){const route=optimize(cands().filter(c=>pick.has(c.id)));const km=loop(route)*KM;plan={route,km,total:route.length?Math.round(km/KMH*60+route.length*STOP):0}}
+  function renderPanel(){
+    const {route,km,total}=plan,all=cands(),nd=route.filter(p=>done.has(p.c.id)).length;let prev=START;
+    const stops=route.map((p,i)=>{const c=p.c,d=dist(prev,p)*KM,ok=done.has(c.id);prev=p;
+      return `<li class="stop${ok?" ok":""}${hl===c.id?" hl":""}" data-id="${c.id}"><button class="num" data-t="focus" aria-label="Halt ${i+1}: ${c.id} auf der Karte zeigen">${ok?"✓":i+1}</button>
+        <div><b>${esc(c.title)}</b><small>${c.id} · ${esc(TYPES[c.t].name)} · ${esc(c.gem)}, Flur ${c.flur}, Flurstück ${c.fst}</small>
+        <small>${de(d,1)} km ${i?"vom vorigen Halt":"ab Start"}${c.wf==="termin"?" · Termin am 11.12. vereinbart":""}</small>
+        <ul class="check">${checks(c).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+        <label class="donebox"><input type="checkbox" data-done="${c.id}"${ok?" checked":""}> erledigt</label></li>`}).join("");
+    panel.innerHTML=`<h2>Kontrolltour</h2>
+      <p class="sub">Kürzeste Runde ab ${START.name} und zurück, berechnet aus der Lage der Flächen.</p>
+      <div class="tp-stats"><div><b>${route.length}</b><span>${route.length===1?"Fläche":"Flächen"}</span></div><div><b>${de(km,1)} km</b><span>Strecke</span></div><div><b>${route.length?hmShort(total):"–"}</b><span>mit ${STOP} Min. je Fläche</span></div></div>
+      ${route.length?`<div class="tp-prog" role="progressbar" aria-label="Fortschritt der Tour" aria-valuemin="0" aria-valuemax="${route.length}" aria-valuenow="${nd}"><i style="width:${pct(nd,route.length)}%"></i></div><p class="tp-progl">${nd} von ${route.length} erledigt</p>`:""}
+      <div class="actions noprint"><button class="btn primary" data-t="share"${route.length?"":" disabled"}>Tour teilen</button><button class="btn" data-t="print"${route.length?"":" disabled"}>Drucken</button>${nd?'<button class="btn" data-t="reset">Haken zurücksetzen</button>':""}</div>
+      ${route.length?`<ol class="stops">${stops}</ol><p class="tp-back">Zurück zum ${START.name}: ${de(dist(prev,START)*KM,1)} km</p>`:`<div class="empty">Noch keine Fläche ausgewählt. Wählen Sie unten aus, welche Flächen Sie anfahren möchten.</div>`}
+      <details class="pick noprint"${pickOpen||!route.length?" open":""}><summary>Flächen auswählen (${route.length} von ${all.length})</summary>
+      ${all.map(c=>`<label><input type="checkbox" data-pick="${c.id}"${pick.has(c.id)?" checked":""}><span class="dot" style="background:${COL[c.st]}"></span><span>${c.id} · ${esc(c.title)}</span></label>`).join("")}</details>`;
+  }
+  function draw(animate){
+    const {route}=plan;if(!route.length){layer.innerHTML="";return}
+    const P=[START,...route,START];const d="M"+P.map(p=>p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" L");
+    let h=`<path d="${d}" fill="none" stroke="var(--bg)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/><path class="tline" d="${d}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(dist(a,b)<60)continue;const ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+      h+=`<path d="M-6 -5.5 L6 0 L-6 5.5 Z" fill="var(--ink)" stroke="var(--bg)" stroke-width="1.5" transform="translate(${((a.x+b.x)/2).toFixed(1)} ${((a.y+b.y)/2).toFixed(1)}) rotate(${ang.toFixed(1)})"/>`}
+    h+=`<g transform="translate(${START.x} ${START.y})"><rect x="-13" y="-13" width="26" height="26" rx="8" fill="var(--brand)" stroke="var(--bg)" stroke-width="2.5"/><path d="M-6.5 1 L0 -5.5 L6.5 1 M-4.5 -0.5 V6 H4.5 V-0.5" fill="none" stroke="#f2f8f3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    route.forEach((p,i)=>{const ok=done.has(p.c.id);
+      h+=`<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})">${hl===p.c.id?'<circle r="19" fill="none" stroke="var(--brand2)" stroke-width="3.5"/>':""}<circle r="12.5" fill="${ok?"var(--ok)":"var(--ink)"}" stroke="var(--bg)" stroke-width="2.5"/><text y="4.6" text-anchor="middle" style="font:800 13px 'Public Sans',sans-serif;fill:${ok?"#fff":"var(--bg)"}">${ok?"✓":i+1}</text></g>`});
+    layer.innerHTML=h;
+    const line=layer.querySelector(".tline");
+    if(animate&&!reduce&&line.getTotalLength){const L=line.getTotalLength();line.style.strokeDasharray=L;line.style.strokeDashoffset=L;line.getBoundingClientRect();line.style.transition="stroke-dashoffset 1.2s ease-out";line.style.strokeDashoffset="0";
+      setTimeout(()=>{line.style.strokeDasharray="";line.style.strokeDashoffset="";line.style.transition=""},1300)}
+  }
+  function frame(){const P=[START,...plan.route],xs=P.map(p=>p.x),ys=P.map(p=>p.y),pad=90;F.goTo([Math.min(...xs)-pad,Math.min(...ys)-pad,Math.max(...xs)-Math.min(...xs)+pad*2,Math.max(...ys)-Math.min(...ys)+pad*2])}
+  function update(reframe,animate){compute();if(hl&&!plan.route.some(p=>p.c.id===hl))hl=null;renderPanel();draw(animate);if(reframe)frame()}
+  const refocus=sel=>{const el=panel.querySelector(sel);if(el)el.focus({preventScroll:true})};
+  function focus(id){hl=id;const c=C.find(x=>x.id===id);if(c)F.focusCase(c);renderPanel();draw(false);refocus(`.stop[data-id="${id}"] .num`);
+    if(matchMedia("(max-width:760px)").matches)document.querySelector(".mapwrap").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})}
+  function text(){const {route,km,total}=plan;let s=`Kontrolltour am ${todayStr}\n${n1(route.length,"Fläche","Flächen")} · ${de(km,1)} km · etwa ${hm(total)}\nStart: ${START.name}\n`;
+    route.forEach((p,i)=>{const c=p.c;s+=`\n${i+1}. ${c.id}: ${c.title}${done.has(c.id)?" (erledigt)":""}\n   ${TYPES[c.t].name}, Gemarkung ${c.gem}, Flur ${c.flur}, Flurstück ${c.fst}\n   ${checks(c).join("; ")}\n`});
+    return s+`\nZiel: ${START.name}\n(Demo mit erfundenen Daten)`}
+  async function share(){const t=text();
+    if(navigator.share){try{await navigator.share({title:"Kontrolltour",text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
+    copyText("Kontrolltour",t,"Tour in die Zwischenablage kopiert")}
+  panel.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;const t=b.dataset.t;
+    if(t==="share")share();
+    if(t==="print")window.print();
+    if(t==="reset"){done.clear();store.set("tour.done",[]);update(false,false)}
+    if(t==="focus")focus(b.closest(".stop").dataset.id)});
+  panel.addEventListener("change",e=>{const i=e.target;
+    if(i.dataset.done){const id=i.dataset.done;if(i.checked)done.add(id);else done.delete(id);store.set("tour.done",[...done]);update(false,false);refocus(`[data-done="${id}"]`)}
+    if(i.dataset.pick){const id=i.dataset.pick;if(i.checked)pick.add(id);else pick.delete(id);store.set("tour.pick",[...pick]);update(true,true);refocus(`[data-pick="${id}"]`)}});
+  panel.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("details.pick"))pickOpen=e.target.open},true);
+  svg.addEventListener("pointerup",()=>{if(!active)return;setTimeout(()=>{const id=F.S.sel;if(plan.route.some(p=>p.c.id===id)){hl=id;renderPanel();draw(false);const li=panel.querySelector(`.stop[data-id="${id}"]`);if(li)li.scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"})}},0)});
+  return{open(){active=true;layer.style.display="";update(true,true)},close(){if(!active)return;active=false;hl=null;layer.style.display="none";F.goTo(F.full)}};
+})();
+
+/* ---------- Saisonkalender ---------- */
+const SEASON={
+  gruen:{bands:[{a:1,b:doy(6,14),k:"verbot",l:"Keine Mahd bis 14.06."}],ev:[{d:doy(6,15),l:"Mahd ab 15.06. erlaubt"}],note:"Ganzjährig kein Umbruch, keine Düngung"},
+  blueh:{bands:[{a:1,b:doy(8,31),k:"verbot",l:"Kein Mulchen bis 31.08."}],ev:[{d:doy(9,1),l:"Mulchen ab 01.09. erlaubt"}],note:"Hauptblüte von Juni bis August"},
+  brache:{bands:[{a:1,b:doy(8,31),k:"verbot",l:"Keine Bodenbearbeitung bis 31.08."}],ev:[{d:doy(9,1),l:"Bearbeitung ab 01.09. erlaubt"}],note:"Selbstbegrünung, keine Einsaat"},
+  getr:{bands:[{a:1,b:doy(7,14),k:"verbot",l:"Keine Ernte vor dem 15.07."}],ev:[{d:doy(7,15),l:"Ernte ab 15.07. erlaubt"}],note:"Ganzjährig keine Düngung, kein Pflanzenschutz"},
+  lerche:{bands:[{a:doy(3,15),b:doy(7,20),k:"pflicht",l:"Fenster offen halten bis zur Ernte"}],ev:[],note:"Zwei Fenster je Hektar, je 20 m²"},
+  kiebitz:{bands:[{a:doy(3,15),b:doy(6,15),k:"verbot",l:"Keine Bewirtschaftung 15.03. bis 15.06."}],ev:[{d:doy(6,16),l:"Ab 16.06. Selbstbegrünung"}],note:"Boden bis 15.06. offen halten"}
+};
+const DATES=[
+  {d:doy(3,15),t:"kiebitz",l:"Kiebitzinseln: Ruhezeit beginnt, Boden muss offen sein"},
+  {d:doy(3,15),t:"lerche",l:"Lerchenfenster müssen angelegt sein"},
+  {d:doy(6,15),t:"gruen",l:"Extensivgrünland: erste Mahd erlaubt"},
+  {d:doy(6,16),t:"kiebitz",l:"Kiebitzinseln: Ruhezeit endet"},
+  {d:doy(7,15),t:"getr",l:"Extensives Getreide: Ernte erlaubt"},
+  {d:doy(9,1),t:"blueh",l:"Blühstreifen: Mulchen erlaubt"},
+  {d:doy(9,1),t:"brache",l:"Ackerbrache: Bodenbearbeitung erlaubt"}
+];
+const ORDER=["kiebitz","lerche","gruen","getr","blueh","brache"];
+const cnt=t=>C.filter(c=>c.t===t).length;
+const wd=d=>new Date(YEAR,0,d).toLocaleDateString("de-DE",{weekday:"short"});
+function renderCal(){
+  const x=d=>(Math.max(0,Math.min(365,d))/365*100).toFixed(2)+"%";
+  const days=[];for(let d=1;d<=365;d+=4)days.push(d);days.push(365);
+  const up=DATES.filter(e=>cnt(e.t)).map(e=>({...e,in:e.d>TODAY?e.d-TODAY:e.d+365-TODAY,y:e.d>TODAY?YEAR:YEAR+1})).sort((a,b)=>a.in-b.in||a.t.localeCompare(b.t)).slice(0,5);
+  const quiet=up.length&&up[0].in>30;
+  const passes=[1,3,6,8].map(k=>TODAY+k).filter(d=>d<=365).map(d=>`<span>${wd(d)} ${dstr(d)}</span>`).join("");
+  const rows=ORDER.filter(t=>cnt(t)).map(t=>{const T=TYPES[t],s=SEASON[t];
+    const area=`<svg viewBox="0 0 365 100" preserveAspectRatio="none" aria-hidden="true"><path d="M${days.map(d=>d+","+(100-ip(T.k,d,2)*100).toFixed(1)).join(" L")} L${days.slice().reverse().map(d=>d+","+(100-ip(T.k,d,1)*100).toFixed(1)).join(" L")} Z" fill="color-mix(in srgb, var(--ok) 32%, transparent)" stroke="color-mix(in srgb, var(--ok) 80%, transparent)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>`;
+    const bands=s.bands.map(b=>`<i class="band ${b.k}" style="left:${x(b.a-1)};width:${((b.b-b.a+1)/365*100).toFixed(2)}%" title="${esc(b.l)}"></i>`).join("");
+    const evm=s.ev.map(e=>`<i class="evm" style="left:${x(e.d-1)}" title="${esc(e.l)}"></i>`).join("");
+    return `<div class="lab"><b>${esc(T.name)}</b><small>${n1(cnt(t),"Fläche","Flächen")} im Kreis</small></div>
+      <div class="tl"><div class="bar" role="img" aria-label="${esc(T.name)}: ${esc(s.bands.map(b=>b.l).join(", "))}">${area}${bands}${evm}<i class="now" style="left:${x(TODAY-1)}"></i></div>
+      <p class="txt">${[...s.bands.map(b=>b.l),...s.ev.map(e=>e.l),s.note].map(esc).join(" · ")}</p></div>`}).join("");
+  $("v-kalender").innerHTML=`<div class="vh"><div><h1 id="kal-h">Saisonkalender</h1><p>Wann welche Auflage gilt und welchen Verlauf der Satellit auf den Flächen erwartet. Stand ${todayStr}.</p></div></div>
+    <div class="cards2">
+      <div class="box"><h3>Demnächst</h3><ol class="next">${up.map(e=>`<li><b>${dstr(e.d)}${e.y}</b><span>${esc(e.l)}<small>in ${e.in} Tagen · ${n1(cnt(e.t),"Fläche","Flächen")}</small></span></li>`).join("")}</ol>
+        ${quiet?`<span class="hint2">Bis Mitte März ruht die Saison. Eine gute Zeit, um das Kompensationsverzeichnis zu pflegen: Bei 5 Flächen fehlen Angaben.</span>`:""}</div>
+      <div class="box"><h3>Nächste Sentinel-2-Überflüge</h3><div class="passes">${passes}</div><p class="small">Geplante Überflüge über dem Kreis, etwa alle zwei bis drei Tage. Ob eine Aufnahme nutzbar ist, entscheiden die Wolken. Jede neue Aufnahme wird automatisch ausgewertet.</p><p class="small">Letzte Auswertung am 02.12.2026 · ${SCENES.length} wolkenfreie Aufnahmen in ${YEAR}</p></div>
+    </div>
+    <div class="cal"><div class="corner"></div><div class="mh">${MON.map(m=>`<span><b class="l">${m}</b><b class="s">${m[0]}</b></span>`).join("")}<i class="nowlab" style="left:${x(TODAY-1)}">heute</i></div>${rows}</div>
+    <div class="callegend"><span><i style="background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 30%,transparent) 0 5px,color-mix(in srgb,var(--red) 10%,transparent) 5px 10px);border:1px solid var(--red)"></i>Verbot oder Ruhezeit</span><span><i style="background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--amber) 34%,transparent) 0 5px,color-mix(in srgb,var(--amber) 12%,transparent) 5px 10px);border:1px solid var(--amber)"></i>Pflicht</span><span><i style="background:var(--ok);width:4px"></i>ab hier erlaubt</span><span><i style="background:color-mix(in srgb,var(--ok) 32%,transparent);border:1px solid var(--ok)"></i>erwarteter Vegetationsverlauf (NDVI)</span><span><i style="border-left:2px dashed var(--brand2);width:2px;border-radius:0"></i>heute</span></div>`;
+}
+
+/* ---------- Jahresbericht ---------- */
+const SEG=[["rot","Handlungsbedarf","var(--red)"],["gelb","Prüfen","var(--amber)"],["grau","Ohne Aussage","repeating-linear-gradient(45deg, var(--grey) 0 2px, transparent 2px 5px)"],["erl","Erledigt","color-mix(in srgb, var(--ink) 62%, var(--bg))"],["ok","Unauffällig","var(--ok)"]];
+const segOf=c=>c.wf==="erledigt"?"erl":c.st;
+let summary="";
+function renderReport(){
+  const n=C.length,haSum=C.reduce((a,c)=>a+c.ha,0);
+  const rot=C.filter(c=>c.st==="rot"),gelb=C.filter(c=>c.st==="gelb"),grau=C.filter(c=>c.st==="grau"),ok=C.filter(c=>c.st==="ok");
+  const erl=C.filter(c=>c.wf==="erledigt"),fehl=C.filter(c=>c.out==="Fehlalarm");
+  const viol={};[...rot,...gelb].forEach(c=>{if(c.out==="Fehlalarm")return;c.viol.forEach(i=>{const r=TYPES[c.t].rules[i];viol[r]=(viol[r]||0)+1})});
+  const topV=Object.entries(viol).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const vh={};C.forEach(c=>{const o=vh[c.vh]||(vh[c.vh]={n:0,auff:0,ha:0});o.n++;o.ha+=c.ha;if((c.st==="rot"||c.st==="gelb")&&c.out!=="Fehlalarm")o.auff++});
+  const vhs=Object.entries(vh).sort((a,b)=>b[1].auff-a[1].auff||b[1].n-a[1].n||a[0].localeCompare(b[0]));
+  const types=Object.keys(TYPES).map(t=>{const cs=C.filter(c=>c.t===t);const seg={};SEG.forEach(([k])=>seg[k]=cs.filter(c=>segOf(c)===k).length);return{t,n:cs.length,ha:cs.reduce((a,c)=>a+c.ha,0),seg}}).filter(o=>o.n).sort((a,b)=>b.n-a.n);
+  const top=topV.length&&topV[0][1]>1?topV[0][0]:null;
+  const bei=k=>k===1?"einer Fläche":`${k} Flächen`;
+  summary=`Im Jahr ${YEAR} hat der Flächenwächter ${n1(n,"Kompensationsfläche","Kompensationsflächen")} mit zusammen ${de(haSum,1)} ha anhand von ${SCENES.length} wolkenfreien Sentinel-2-Aufnahmen überwacht. `+
+    `${ok.length===1?"Eine Fläche war":ok.length+" Flächen waren"} das ganze Jahr unauffällig (${pct(ok.length,n)} %). `+
+    (rot.length?`Bei ${bei(rot.length)} gab es einen klaren Hinweis auf eine Abweichung von den Auflagen${gelb.length?`, bei ${gelb.length===1?"einer weiteren":gelb.length+" weiteren"} einen Verdacht`:""}. `:gelb.length?`Bei ${bei(gelb.length)} gab es einen Verdacht auf eine Abweichung. `:"")+
+    (erl.length?`${erl.length===1?"Ein Fall ist":erl.length+" Fälle sind"} bereits erledigt${fehl.length?`, darunter ${fehl.length===1?"ein Fehlalarm, aus dem":fehl.length+" Fehlalarme, aus denen"} das Modell gelernt hat`:""}. `:"")+
+    (top?`Am häufigsten betroffen war die Auflage „${top}“ (${viol[top]} Fälle). `:"")+
+    (grau.length?`Für ${grau.length===1?"eine Fläche":grau.length+" Flächen"} war wegen Wolken und Waldschatten keine Aussage möglich.`:"");
+  summary=summary.trim();
+  const bars=types.map(o=>`<div class="trow"><span>${esc(TYPES[o.t].name)}</span><small>${n1(o.n,"Fläche","Flächen")} · ${de(o.ha,1)} ha</small>
+    <div class="stack" role="img" aria-label="${SEG.filter(([k])=>o.seg[k]).map(([k,l])=>o.seg[k]+" "+l).join(", ")}">${SEG.filter(([k])=>o.seg[k]).map(([k,l,c])=>`<i style="width:${(o.seg[k]/o.n*100).toFixed(2)}%;background:${c}" title="${o.seg[k]} ${l}"></i>`).join("")}</div></div>`).join("");
+  $("v-bericht").innerHTML=`<div class="vh"><div><h1 id="ber-h">Jahresbericht ${YEAR}</h1><p>Kompensationsflächen im Kreis Musterland · erstellt am ${todayStr}</p></div>
+      <div class="actions noprint"><button class="btn primary" data-r="print">Als PDF speichern</button><button class="btn" data-r="copy">Kurzfassung kopieren</button></div></div>
+    <div class="tiles">
+      <div class="tile"><b>${n}</b><span>überwachte Flächen</span></div>
+      <div class="tile"><b>${de(haSum,1)} ha</b><span>Fläche zusammen</span></div>
+      <div class="tile"><b>${SCENES.length}</b><span>wolkenfreie Aufnahmen</span></div>
+      <div class="tile"><b>${pct(ok.length,n)} %</b><span>unauffällig</span></div>
+      <div class="tile"><b>${rot.length+gelb.length}</b><span>Hinweise und Verdachtsfälle</span></div>
+      <div class="tile"><b>${erl.length}</b><span>erledigt${fehl.length?`, davon ${n1(fehl.length,"Fehlalarm","Fehlalarme")}`:""}</span></div>
+    </div>
+    <section class="rsec"><h2>Kurzfassung</h2><p class="lead">${esc(summary)}</p></section>
+    <div class="rgrid">
+      <section class="rsec"><h2>Nach Maßnahmentyp</h2>${bars}
+        <div class="slegend">${SEG.map(([k,l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join("")}</div></section>
+      <section class="rsec"><h2>Am häufigsten betroffene Auflagen</h2><ol class="rlist">${topV.slice(0,5).map(([r,k])=>`<li><span>${esc(r)}</span><b>${k}</b></li>`).join("")}</ol>
+        <h2>Nach Vorhaben</h2><ol class="rlist">${vhs.map(([v,o])=>`<li><span>${esc(v)}<small>${n1(o.n,"Fläche","Flächen")} · ${de(o.ha,1)} ha</small></span><b>${o.auff}</b></li>`).join("")}</ol>
+        <p class="small">Zahl rechts: Hinweise und Verdachtsfälle ohne Fehlalarme.</p></section>
+    </div>
+    <p class="small">Demo mit erfundenen Flächen, Vorhaben und Messwerten.</p>`;
+}
+$("v-bericht").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;
+  if(b.dataset.r==="print")window.print();
+  if(b.dataset.r==="copy")copyText("Kurzfassung Jahresbericht "+YEAR,summary,"Kurzfassung in die Zwischenablage kopiert")});
+
+/* ---------- Umschalten zwischen den Bereichen ---------- */
+const hero=document.querySelector(".hero"),main=document.querySelector(".main");
+let current=null;
+function show(v){
+  if(!(v in NAMES))v="uebersicht";
+  const first=current===null;if(v===current)return;current=v;
+  document.body.dataset.view=v;
+  document.querySelectorAll("#menu a").forEach(a=>{const on=a.dataset.view===v;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  hero.hidden=v!=="uebersicht";main.hidden=!(v==="uebersicht"||v==="tour");
+  $("tourpanel").hidden=v!=="tour";$("v-kalender").hidden=v!=="kalender";$("v-bericht").hidden=v!=="bericht";
+  if(v==="tour")tour.open();else tour.close();
+  if(v==="kalender")renderCal();
+  if(v==="bericht")renderReport();
+  document.title=v==="uebersicht"?"Flächenwächter":`${NAMES[v]} · Flächenwächter`;
+  if(!first)window.scrollTo(0,0);
+}
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+})();
+</script>
 </body>
 </html>
